@@ -1,0 +1,27 @@
+:root{--ink:#e8f6f6;--mut:#9fc0c2;--acc:#3fe0e0;--warm:#ff8a50;--panel:rgba(8,26,30,.82);--line:rgba(63,224,224,.28);--err:#ffa08f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);background:#04151a;font:16px/1.6 Figtree,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 80% 0,#0d3d43,#04151a 60%)}
+body:has(#home:not([hidden]))::before{background:radial-gradient(ellipse at center,rgba(8,17,23,.75),transparent 55%),url(desktop.png) center/cover #0a1218}
+main{max-width:760px;margin:auto;padding:24px 16px}
+h1{line-height:1.15;margin:0 0 12px;text-shadow:0 0 18px rgba(63,224,224,.35)}h2{font-size:18px;margin:0;color:var(--acc)}
+a{color:var(--acc)}code{color:var(--warm)}
+#home{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 8vw}
+#home h1{font-size:clamp(38px,6vw,68px);font-weight:600;letter-spacing:.02em;margin-bottom:28px}
+#menu{text-align:center;padding-top:12vh}
+button{font:600 15px Figtree,sans-serif;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:7px 14px;margin:4px 4px 0 0;cursor:pointer}
+button:hover{border-color:var(--acc);box-shadow:0 0 14px rgba(63,224,224,.35)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+#start,#go{background:var(--acc);color:#032124;border-color:var(--acc);padding:12px 32px}
+.pick{display:block;width:100%;font-size:21px;padding:28px;margin-top:16px}
+input[type=text]{width:100%;font:20px 'Source Serif 4',serif;padding:12px;border:1px solid var(--acc);border-radius:8px;background:var(--panel);color:var(--ink)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:16px;overflow-x:auto}
+#ans{border-top:4px solid var(--warm)}.m{font:19px/2.2 'Source Serif 4',serif;white-space:nowrap}
+.f{display:inline-block;vertical-align:middle;text-align:center;line-height:1.5}.f>span{display:block;padding:0 6px}.f>span+span{border-top:1.5px solid}
+.r{border-top:1.5px solid;padding:0 2px}ol,ul{padding-left:22px}li{margin-bottom:10px}li b{color:var(--acc)}.err{color:var(--err)}#ex{display:none}
+/* Android / layar tegak */
+@media (max-width:700px),(orientation:portrait){
+ body:has(#home:not([hidden]))::before{background:linear-gradient(transparent 55%,rgba(4,10,12,.7)),url(android.png) center/cover}
+ #home{justify-content:flex-end;align-items:center;text-align:center;padding:0 20px 16vh}
+ #start,#go{width:100%}
+}

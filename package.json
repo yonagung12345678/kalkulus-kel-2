@@ -1,0 +1,9 @@
+{
+  "name": "ayo-menghitung",
+  "version": "1.0.0",
+  "description": "Kalkulator turunan aljabar dan logaritma",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "build": "electron-builder --win portable" },
+  "devDependencies": { "electron": "^33.0.0", "electron-builder": "^25.0.0" },
+  "build": { "appId": "id.ayo.menghitung", "productName": "Ayo Menghitung", "files": ["index.html", "style.css", "desktop.png", "android.png", "main.js"] }
+}

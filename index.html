@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator Turunan Aljabar & Logaritma</title>
+<meta name="claude:search" content="Kalkulator turunan fungsi aljabar dan logaritma berbahasa Indonesia. Pengguna mengetik soal, lalu melihat jawaban, domain, dan langkah penyelesaian.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet"></head><body><main>
+<section id="home"><h1>Ayo Menghitung</h1><button id="start">Mulai belajar</button></section>
+<section id="menu" hidden><h1>Mau belajar apa?</h1><a href="#aljabar"><button class="pick">Turunan fungsi aljabar</button></a><a href="#log"><button class="pick">Turunan fungsi logaritma</button></a><p><a href="#awal">Ke halaman awal</a></p></section>
+<section id="learn" hidden>
+<button id="back">Kembali</button>
+<h1 id="judul">Turunan aljabar dan logaritma</h1>
+<div class="box" id="mA"><h2>Turunan fungsi aljabar</h2><ul class="mat">
+<li>Konstanta: (c)′ = 0 <button data-s="5">Coba</button></li>
+<li>Aturan pangkat: (xⁿ)′ = n·xⁿ⁻¹ <button data-s="x^5">Coba</button></li>
+<li>Kelipatan konstanta: (c·u)′ = c·u′ <button data-s="7x^3">Coba</button></li>
+<li>Jumlah dan selisih: (u ± v)′ = u′ ± v′ <button data-s="3x^4-5x^2+7">Coba</button></li>
+<li>Bentuk akar: (√x)′ = 1/(2√x) <button data-s="sqrt(x)">Coba</button></li>
+<li>Hasil kali: (uv)′ = u′v + uv′ <button data-s="(x^2+1)*(x-3)">Coba</button></li>
+<li>Hasil bagi: (u/v)′ = (u′v − uv′)/v² <button data-s="(x^2+1)/(x-3)">Coba</button></li>
+<li>Aturan rantai: (gⁿ)′ = n·gⁿ⁻¹·g′ <button data-s="(2x+1)^5">Coba</button></li>
+</ul></div>
+<div class="box" id="mL"><h2>Turunan fungsi logaritma</h2><ul class="mat">
+<li>(ln x)′ = 1/x, dengan x &gt; 0 <button data-s="ln(x)">Coba</button></li>
+<li>(logₐ x)′ = 1/(x ln a), dengan a &gt; 0 dan a ≠ 1 <button data-s="log2(x)">Coba</button></li>
+<li>(ln g(x))′ = g′(x)/g(x), dengan g(x) &gt; 0 <button data-s="ln(x^2+4)">Coba</button></li>
+<li>(logₐ g(x))′ = g′(x)/(g(x) ln a) <button data-s="log2(3x+1)">Coba</button></li>
+<li>Gabungan dengan aljabar (hasil kali atau bagi) <button data-s="ln(x)/x">Coba</button></li>
+</ul></div>
+<p>Ketik fungsi f(x). Contoh penulisan: <code>x^3</code>, <code>sqrt(x)</code>, <code>ln(x^2+1)</code>, <code>log2(3x)</code>, <code>(x+1)/(x-2)</code>.</p>
+<input type="text" id="in" value="x^2*ln(x)" aria-label="Fungsi f(x)" autocapitalize="off" spellcheck="false">
+<p><label><input type="checkbox" id="two"> Hitung juga turunan kedua</label></p>
+<button id="go">Hitung turunan</button>
+<div id="ex"></div><div id="out" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a)||1;
+const N=(p,q=1)=>{if(!q)throw Error('Pembagian dengan nol tidak terdefinisi.');const g=gcd(p,q)*Math.sign(q);return{t:'n',p:p/g,q:q/g}};
+const X={t:'x'},K=JSON.stringify,isN=e=>e.t==='n',val=e=>e.p/e.q;
+const has=e=>e.t==='x'||(e.a?e.a.some(has):e.t==='pow'?has(e.b):e.t==='log'&&has(e.u));
+const deg=e=>e.t==='x'?1:e.t==='pow'&&e.b.t==='x'?val(e.e):e.t==='mul'?e.a.reduce((s,f)=>s+deg(f),0):0;
+
+function add(...a){const m=new Map();let c=N(0);
+ const put=t=>{if(t.t==='add')return t.a.forEach(put);if(isN(t)){c=N(c.p*t.q+t.p*c.q,c.q*t.q);return}
+  let k=N(1),r=[t];if(t.t==='mul'){r=t.a;if(isN(r[0])){k=r[0];r=r.slice(1)}}
+  const key=K(r.map(K).sort()),o=m.get(key);if(o)o.k=N(o.k.p*k.q+k.p*o.k.q,o.k.q*k.q);else m.set(key,{k,r})};
+ a.forEach(put);
+ const out=[...m.values()].filter(o=>o.k.p).map(o=>mul(o.k,...o.r)).sort((u,v)=>deg(v)-deg(u));
+ if(c.p)out.push(c);return!out.length?N(0):out.length===1?out[0]:{t:'add',a:out}}
+
+function mul(...a){let c=N(1);const m=new Map();
+ const put=f=>{if(f.t==='mul')return f.a.forEach(put);if(isN(f)){c=N(c.p*f.p,c.q*f.q);return}
+  const b=f.t==='pow'?f.b:f,e=f.t==='pow'?f.e:N(1),k=K(b),o=m.get(k);
+  if(o)o.e=N(o.e.p*e.q+e.p*o.e.q,o.e.q*e.q);else m.set(k,{b,e})};
+ a.forEach(put);if(!c.p)return N(0);
+ const out=[];for(const{b,e}of m.values()){const p=pow(b,e);if(isN(p))c=N(c.p*p.p,c.q*p.q);else out.push(p)}
+ const rank=f=>{const b=f.t==='pow'?f.b:f;return b.t==='x'?0:b.t==='add'?2:b.t==='log'?3:1};
+ out.sort((u,v)=>rank(u)-rank(v));
+ if(!out.length)return c;const one=c.p===1&&c.q===1;
+ if(out.length===1){if(one)return out[0];if(out[0].t==='add')return add(...out[0].a.map(t=>mul(c,t)))}
+ return{t:'mul',a:one?out:[c,...out]}}
+
+function pow(b,e){
+ if(!e.p)return N(1);if(e.p===1&&e.q===1)return b;
+ if(isN(b)){if(!b.p){if(e.p<0)throw Error('Pembagian dengan nol tidak terdefinisi.');return b}
+  if(e.q===1)return e.p>0?N(b.p**e.p,b.q**e.p):N(b.q**-e.p,b.p**-e.p);
+  if(val(b)<0&&e.q%2===0)throw Error('Akar genap dari bilangan negatif tidak terdefinisi.');
+  const r=n=>Math.sign(n)*Math.round(Math.abs(n)**(1/e.q)),p=r(b.p),q=r(b.q);
+  if(p**e.q===b.p&&q**e.q===b.q)return pow(N(p,q),N(e.p))}
+ if(b.t==='pow'&&(e.q===1||!(b.e.q===1&&b.e.p%2===0)))return pow(b.b,N(b.e.p*e.p,b.e.q*e.q));
+ return{t:'pow',b,e}}
+const lg=(base,u)=>isN(u)&&val(u)===1?N(0):{t:'log',base,u};
+
+let cond=[];
+function parse(s){
+ s=s.toLowerCase().replace(/\s+/g,' ').replace(/−/g,'-').replace(/²/g,'^2').replace(/³/g,'^3');
+ const T=s.match(/\d+(\.\d+)?|sqrt|log|ln|\S/g)||[];let i=0;cond=[];
+ if(!T.length)throw Error('Soal masih kosong.');
+ const need=c=>{if(T[i++]!==c)throw Error(`Penulisan salah: diharapkan "${c}".`)};
+ const num=t=>{const d=(t.split('.')[1]||'').length;return N(Math.round(t*10**d),10**d)};
+ const P=(b,e)=>{if(e.p<0)cond.push([b,'≠']);if(e.q%2===0)cond.push([b,'≥']);return pow(b,e)};
+ const expr=()=>{let l=term();while(T[i]==='+'||T[i]==='-'){const m=T[i++]==='-';const r=term();l=add(l,m?mul(N(-1),r):r)}return l};
+ const term=()=>{let l=una();for(;;){if(T[i]==='*'){i++;l=mul(l,una())}else if(T[i]==='/'){i++;l=mul(l,P(una(),N(-1)))}else if(i<T.length&&/^(\d|x|\(|sqrt|ln|log)/.test(T[i]))l=mul(l,una());else return l}};
+ const una=()=>{if(T[i]==='-'){i++;return mul(N(-1),una())}let b=atom();if(T[i]==='^'){i++;const e=una();if(!isN(e))throw Error('Pangkat harus bilangan. Fungsi eksponen di luar cakupan kelompok ini.');b=P(b,e)}return b};
+ const par=()=>{need('(');const e=expr();need(')');return e};
+ const logOf=(base,u)=>{if(base&&(val(base)<=0||val(base)===1))throw Error('Basis logaritma tidak sah: harus a > 0 dan a ≠ 1.');cond.push([u,'>']);return lg(base,u)};
+ const atom=()=>{const t=T[i];
+  if(t==='x'){i++;return X}if(/^\d/.test(t||'')){i++;return num(t)}if(t==='(')return par();i++;
+  if(t==='sqrt')return P(par(),N(1,2));if(t==='ln')return logOf(null,par());
+  if(t==='log'){if(T[i]==='_')i++;let a,u;
+   if(/^\d/.test(T[i])){a=num(T[i++]);u=par()}else{need('(');a=expr();if(T[i]!==',')throw Error('Tulis basisnya: log2(x) atau log(10, x). Untuk basis e pakai ln(x).');i++;u=expr();need(')')}
+   if(!isN(a))throw Error('Basis logaritma harus bilangan.');return logOf(a,u)}
+  throw Error(t?`"${t}" tidak dikenali atau di luar cakupan.`:'Ekspresi belum lengkap.')};
+ const r=expr();if(i<T.length)throw Error(`Penulisan salah di dekat "${T[i]}".`);return r}
+
+const frac=(n,d)=>`<span class="f"><span>${n}</span><span>${d}</span></span>`;
+function show(e,p=0){const w=(s,l)=>p>l?`(${s})`:s;
+ if(isN(e)){const s=e.q>1?frac(Math.abs(e.p),e.q):Math.abs(e.p);return e.p<0?w('−'+s,0):''+s}
+ if(e.t==='x')return'<i>x</i>';
+ if(e.t==='log')return w((e.base?`log<sub>${show(e.base)}</sub>`:'ln')+` (${show(e.u)})`,2);
+ if(e.t==='add')return w(e.a.map((t,i)=>{const s=show(t,0);return!i?s:s[0]==='−'?' − '+s.slice(1):' + '+s}).join(''),0);
+ if(e.t==='pow'){if(e.e.p<0)return w(frac(1,show(pow(e.b,N(-e.e.p,e.e.q)))),1);
+  if(e.e.p===1&&e.e.q===2)return`√<span class="r">${show(e.b)}</span>`;
+  return`${show(e.b,3)}<sup>${e.e.q>1?e.e.p+'/'+e.e.q:e.e.p}</sup>`}
+ let c=N(1),f=e.a;if(isN(f[0])){c=f[0];f=f.slice(1)}
+ const up=f.filter(x=>!(x.t==='pow'&&x.e.p<0)),dn=f.filter(x=>x.t==='pow'&&x.e.p<0).map(x=>pow(x.b,N(-x.e.p,x.e.q)));
+ const sg=c.p<0?'−':'',cp=Math.abs(c.p);if(c.q>1)dn.unshift(N(c.q));
+ const join=(a,l)=>a.map(x=>show(x,l)).join(' · ');
+ let n=(cp!==1||!up.length?[N(cp),...up]:up);
+ if(dn.length)return w(sg+frac(join(n,n.length>1?1:0),join(dn,dn.length>1?1:0)),sg?0:2);
+ return w(sg+join(n,1),sg?0:1)}
+const M=e=>`<span class="m">${show(e)}</span>`;
+
+function d(u,S){
+ if(!has(u))return N(0);if(u.t==='x')return N(1);
+ const step=(r,t)=>S.push(`<b>${r}</b><br>${t}`);
+ const done=r=>{step('Hasil bagian ini',`turunan dari ${M(u)} adalah ${M(r)}`);return r};
+ if(u.t==='add'){step('Aturan jumlah/selisih',`(u ± v)′ = u′ ± v′. Turunkan ${M(u)} suku demi suku.`);return done(add(...u.a.map(t=>d(t,S))))}
+ if(u.t==='mul'){const c=u.a.filter(f=>!has(f)),v=u.a.filter(has);
+  if(c.length){const k=mul(...c),r=mul(...v);step('Aturan kelipatan konstanta',`(c·u)′ = c·u′ dengan c = ${M(k)} dan u = ${M(r)}`);return done(mul(k,d(r,S)))}
+  const neg=f=>f.t==='pow'&&f.e.p<0,dn=v.filter(neg);
+  if(dn.length){const a=mul(...v.filter(f=>!neg(f))),b=mul(...dn.map(f=>pow(f.b,N(-f.e.p,f.e.q))));
+   step('Aturan hasil bagi',`(u/v)′ = (u′v − uv′)/v², dengan u = ${M(a)} dan v = ${M(b)}`);
+   const da=d(a,S),db=d(b,S);return done(mul(add(mul(da,b),mul(N(-1),a,db)),pow(b,N(-2))))}
+  const a=v[0],b=mul(...v.slice(1));step('Aturan hasil kali',`(uv)′ = u′v + uv′, dengan u = ${M(a)} dan v = ${M(b)}`);
+  const da=d(a,S),db=d(b,S);return done(add(mul(da,b),mul(a,db)))}
+ if(u.t==='pow'){const g=u.b,n=u.e,low=pow(g,N(n.p-n.q,n.q));
+  if(g.t==='x'){const r=mul(n,low);step('Aturan pangkat',`(xⁿ)′ = n·xⁿ⁻¹, n = ${M(n)}. Turunan ${M(u)} adalah ${M(r)}`);return r}
+  step('Aturan rantai pada pangkat',`(gⁿ)′ = n·gⁿ⁻¹·g′, dengan g = ${M(g)} dan n = ${M(n)}`);return done(mul(n,low,d(g,S)))}
+ const g=u.u,ln=u.base?pow(lg(null,u.base),N(-1)):N(1);
+ const rule=u.base?'(log<sub>a</sub> g)′ = g′/(g·ln a)':'(ln g)′ = g′/g';
+ step(g.t==='x'?'Turunan logaritma':'Aturan rantai pada logaritma',`${rule}, dengan g = ${M(g)}. Syarat: g > 0.`);
+ return done(mul(d(g,S),pow(g,N(-1)),ln))}
+
+function expand(e){
+ if(e.t==='add')return add(...e.a.map(expand));
+ let f;if(e.t==='mul')f=e.a.map(expand);else if(e.t==='pow'&&e.b.t==='add'&&e.e.q===1&&e.e.p>1&&e.e.p<7)f=Array(e.e.p).fill(expand(e.b));else return e;
+ return add(...f.reduce((l,x)=>l.flatMap(a=>(x.t==='add'?x.a:[x]).map(b=>mul(a,b))),[N(1)]))}
+function split(e){
+ if(e.t==='pow'&&e.e.p<0)return{n:N(1),d:[[e.b,N(-e.e.p,e.e.q)]]};
+ if(e.t==='mul'){const s=e.a.map(split);return{n:mul(...s.map(x=>x.n)),d:s.flatMap(x=>x.d)}}
+ if(e.t==='add'){const s=e.a.map(split),L=new Map();
+  const own=x=>{const m=new Map();for(const[b,k]of x.d){const key=K(b),o=m.get(key);m.set(key,[b,o?N(o[1].p*k.q+k.p*o[1].q,k.q*o[1].q):k])}return m};
+  const all=s.map(own);for(const m of all)for(const[key,v]of m)if(!L.has(key)||val(v[1])>val(L.get(key)[1]))L.set(key,v);
+  const n=add(...s.map((x,i)=>mul(x.n,...[...L].map(([key,[b,k]])=>{const h=all[i].get(key)?.[1]||N(0);return pow(b,N(k.p*h.q-h.p*k.q,k.q*h.q))}))));
+  return{n,d:[...L.values()]}}
+ return{n:e,d:[]}}
+function tidy(e){const s=split(e);return mul(expand(expand(s.n)),...s.d.map(([b,k])=>pow(b,N(-k.p,k.q))))}
+
+function ev(e,x){switch(e.t){case'n':return val(e);case'x':return x;
+ case'add':return e.a.reduce((s,t)=>s+ev(t,x),0);case'mul':return e.a.reduce((s,t)=>s*ev(t,x),1);
+ case'log':{const u=ev(e.u,x);return u>0?Math.log(u)/(e.base?Math.log(val(e.base)):1):NaN}
+ default:{const b=ev(e.b,x);return b<0&&e.e.q%2?(e.e.p%2?-1:1)*(-b)**val(e.e):b**val(e.e)}}}
+const ok=([u,o],x)=>{const v=ev(u,x);return o==='>'?v>0:o==='≥'?v>=0:Math.abs(v)>1e-9};
+
+function domain([u,o]){
+ const g=expand(u),c=[0,0,0];const plain=`${M(u)} ${o} 0`;
+ for(const t of g.t==='add'?g.a:[g]){const k=deg(t),r=t.t==='mul'&&isN(t.a[0])?val(t.a[0]):isN(t)?val(t):1;
+  const rest=t.t==='mul'?t.a.filter(f=>!isN(f)):isN(t)?[]:[t];
+  if(![0,1,2].includes(k)||rest.length>(k?1:0)||rest.some(f=>f.t!=='x'&&!(f.t==='pow'&&f.b.t==='x')))return plain;c[k]+=r}
+ const[C,B,A]=c,f=v=>+v.toFixed(4);
+ let roots=[];if(A){const D=B*B-4*A*C;if(D>=0)roots=[...new Set([(-B-Math.sqrt(D))/(2*A),(-B+Math.sqrt(D))/(2*A)])].sort((a,b)=>a-b)}else if(B)roots=[-C/B];
+ if(o==='≠')return roots.length?`x ≠ ${roots.map(f).join(', ')}`:'semua x real';
+ const pts=[-Infinity,...roots,Infinity],eq=o==='≥',I=[];
+ for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],m=a===-Infinity?(b===Infinity?0:b-1):b===Infinity?a+1:(a+b)/2;
+  if(A*m*m+B*m+C>0)I.push(`${eq&&isFinite(a)?'[':'('}${isFinite(a)?f(a):'−∞'}, ${isFinite(b)?f(b):'∞'}${eq&&isFinite(b)?']':')'}`)}
+ return I.length?`${plain}, yaitu x ∈ ${I.join(' ∪ ')}`:plain}
+
+function run(){
+ const out=document.getElementById('out');
+ try{
+  const f=parse(document.getElementById('in').value),C=cond.slice();
+  let pt=null,found=false;
+  for(let i=-4000;i<=4000;i++){const x=i/40+.0137;if(C.every(c=>ok(c,x))&&isFinite(ev(f,x))){found=true;if(pt===null||Math.abs(x-1.3)<Math.abs(pt-1.3))pt=x}}
+  if(!found)throw Error('Fungsi tidak terdefinisi: tidak ditemukan x yang memenuhi domain.');
+  const S=[],raw=d(f,S),r=tidy(raw);
+  const dom=[...new Set(C.filter(c=>has(c[0])).map(domain))].join('; ')||'semua x real';
+  const extra=C.some(c=>c[1]==='≥'&&has(c[0]))?' Untuk turunan, titik saat isi akar bernilai 0 perlu dikecualikan.':'';
+  let ans=`<h2>Jawaban</h2><div class="m">f′(<i>x</i>) = ${show(r)}</div>`;
+  let steps=[`<b>Tuliskan fungsi</b><br>f(x) = ${M(f)}`,`<b>Periksa domain</b><br>${dom}.${extra}`,...S,`<b>Sederhanakan</b><br>Dari ${M(raw)}<br>disamakan penyebut dan suku sejenis digabung: ${M(r)}`];
+  if(document.getElementById('two').checked){const S2=[],raw2=d(r,S2),r2=tidy(raw2);
+   ans+=`<div class="m">f″(<i>x</i>) = ${show(r2)}</div>`;steps.push(`<b>Turunan kedua</b><br>Turunkan lagi f′(x) = ${M(r)}`,...S2,`<b>Sederhanakan f″(x)</b><br>${M(r2)}`)}
+  out.innerHTML=`<div class="box" id="ans">${ans}<div>Domain: ${dom}.${extra}</div></div><div class="box"><h2>Langkah pengerjaan</h2><ol>${steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;
+ }catch(e){out.innerHTML='<div class="box err"></div>';out.firstChild.textContent=e instanceof RangeError?'Soal terlalu rumit untuk diproses.':e.message}}
+document.getElementById('go').onclick=run;
+document.getElementById('in').onkeydown=e=>{if(e.key==='Enter')run()};
+for(const s of['3x^4-5x^2+7','sqrt(x^2+1)','(x^2+1)/(x-3)','ln(x^2+4)','log2(3x+1)','x^3*log(10,x)','ln(x)/x','ln(-x^2)']){
+ const b=document.createElement('button');b.textContent=s;b.onclick=()=>{document.getElementById('in').value=s;run()};document.getElementById('ex').append(b)}
+run();
+const page=()=>{const h=location.hash.slice(1),A=h==='aljabar',L=h==='log',$=i=>document.getElementById(i);$('home').hidden=h==='belajar'||A||L;$('menu').hidden=h!=='belajar';$('learn').hidden=!(A||L);$('mA').hidden=!A;$('mL').hidden=!L;if(A||L){$('judul').textContent=A?'Turunan fungsi aljabar':'Turunan fungsi logaritma';$('in').value=A?'x^5':'ln(x)';$('out').innerHTML=''}scrollTo(0,0)};
+document.getElementById('start').onclick=()=>{location.hash='belajar'};
+document.getElementById('back').onclick=()=>{location.hash='belajar'};
+addEventListener('hashchange',page);page();
+for(const b of document.querySelectorAll('[data-s]'))b.onclick=()=>{document.getElementById('in').value=b.dataset.s;run();document.getElementById('out').scrollIntoView()};
+</script></body></html>
